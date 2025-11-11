@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  password      String
+  name          String?
+  avatar        String?
+  emailVerified Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  workspaces    WorkspaceMember[]
+  pages         Page[]
+  blocks        Block[]
+  comments      Comment[]
+  
+  @@index([email])
+}
+
+model Workspace {
+  id          String      @id @default(cuid())
+  name        String
+  icon        String?
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  members     WorkspaceMember[]
+  pages       Page[]
+  
+  @@index([name])
+}
+
+model WorkspaceMember {
+  id          String      @id @default(cuid())
+  role        Role        @default(MEMBER)
+  joinedAt    DateTime    @default(now())
+  
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  workspaceId String
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model Page {
+  id          String      @id @default(cuid())
+  title       String      @default("Untitled")
+  icon        String?
+  coverImage  String?
+  parentId    String?
+  position    Int         @default(0)
+  isPublished Boolean     @default(false)
+  isArchived  Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  workspaceId String
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id])
+  
+  blocks      Block[]
+  parent      Page?       @relation("PageToPage", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Page[]      @relation("PageToPage")
+  comments    Comment[]
+  
+  @@index([workspaceId])
+  @@index([authorId])
+  @@index([parentId])
+}
+
+model Block {
+  id          String      @id @default(cuid())
+  type        BlockType
+  content     Json
+  position    Int
+  parentId    String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  pageId      String
+  page        Page        @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id])
+  
+  parent      Block?      @relation("BlockToBlock", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Block[]     @relation("BlockToBlock")
+  
+  @@index([pageId])
+  @@index([authorId])
+  @@index([parentId])
+}
+
+model Comment {
+  id          String      @id @default(cuid())
+  content     String
+  resolved    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  pageId      String
+  page        Page        @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id])
+  
+  @@index([pageId])
+  @@index([authorId])
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum BlockType {
+  TEXT
+  HEADING_1
+  HEADING_2
+  HEADING_3
+  BULLET_LIST
+  NUMBERED_LIST
+  TODO
+  TOGGLE
+  QUOTE
+  DIVIDER
+  CODE
+  IMAGE
+  VIDEO
+  FILE
+  EMBED
+  TABLE
+  CALLOUT
+}
