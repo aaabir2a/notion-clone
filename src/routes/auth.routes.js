@@ -1,4 +1,3 @@
-// src/routes/auth.routes.js
 import express from "express";
 import {
   register,
@@ -6,6 +5,7 @@ import {
   logout,
   refreshToken,
   getMe,
+  updateProfile,
 } from "../controllers/auth.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validation.middleware.js";
@@ -14,6 +14,7 @@ import { rateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const router = express.Router();
 
+// Public routes
 router.post(
   "/register",
   rateLimiter(5, 15 * 60 * 1000), // 5 requests per 15 minutes
@@ -28,8 +29,13 @@ router.post(
   login
 );
 
-router.post("/logout", authenticate, logout);
 router.post("/refresh", refreshToken);
-router.get("/me", authenticate, getMe);
+
+// Protected routes
+router.use(authenticate);
+
+router.post("/logout", logout);
+router.get("/me", getMe);
+router.patch("/profile", updateProfile);
 
 export default router;

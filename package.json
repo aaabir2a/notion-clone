@@ -1,18 +1,25 @@
 {
-  "name": "backend",
+  "name": "notion-clone-backend",
   "version": "1.0.0",
+  "description": "Notion clone backend with real-time collaboration",
   "type": "module",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "prisma:studio": "prisma studio",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
+    "prisma:reset": "prisma migrate reset",
     "test:db": "node test-db.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "notion",
+    "collaboration",
+    "real-time",
+    "websocket"
+  ],
+  "author": "Abir",
   "license": "ISC",
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -92,7 +99,6 @@
     "pathe": "^2.0.3",
     "perfect-debounce": "^1.0.0",
     "pkg-types": "^2.3.0",
-    "prisma": "^6.18.0",
     "proxy-addr": "^2.0.7",
     "pure-rand": "^6.1.0",
     "qs": "^6.14.0",
@@ -120,9 +126,9 @@
     "winston": "^3.18.3",
     "wrappy": "^1.0.2"
   },
-  "description": "",
   "devDependencies": {
     "nodemon": "^3.1.10",
+    "prisma": "^6.19.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1"
   }

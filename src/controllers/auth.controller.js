@@ -1,14 +1,14 @@
-// src/controllers/auth.controller.js
 import { authService } from "../services/auth.service.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { verifyRefreshToken, generateAccessToken } from "../utils/jwt.js";
 
 export const register = asyncHandler(async (req, res) => {
   const { email, password, name } = req.body;
 
   const result = await authService.register({ email, password, name });
 
-  // Set HTTP-only cookie
+  // Set HTTP-only cookie for refresh token
   res.cookie("refreshToken", result.refreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -53,7 +53,29 @@ export const logout = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, null, "Logout successful");
 });
 
+export const refreshToken = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.cookies;
+
+  if (!refreshToken) {
+    return ApiResponse.error(res, "Refresh token not found", 401);
+  }
+
+  const decoded = verifyRefreshToken(refreshToken);
+  const accessToken = generateAccessToken({
+    id: decoded.id,
+    email: decoded.email,
+  });
+
+  return ApiResponse.success(res, { accessToken }, "Token refreshed");
+});
+
 export const getMe = asyncHandler(async (req, res) => {
   const user = await authService.getUserById(req.user.id);
   return ApiResponse.success(res, { user });
+});
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const { name, avatar } = req.body;
+  const user = await authService.updateProfile(req.user.id, { name, avatar });
+  return ApiResponse.success(res, { user }, "Profile updated successfully");
 });
