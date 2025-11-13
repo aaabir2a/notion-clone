@@ -29,6 +29,9 @@ export const getPage = asyncHandler(async (req, res) => {
 
   const page = await pageService.getPageById(id, req.user.id);
 
+  // Make sure page includes author
+  console.log("Page data:", page); // Debug log
+
   return ApiResponse.success(res, { page });
 });
 

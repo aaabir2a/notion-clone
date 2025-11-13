@@ -28,4 +28,18 @@ export const collaborationHandler = (io, socket) => {
       position,
     });
   });
+
+  socket.on("comment:create", ({ pageId, comment }) => {
+    socket.to(`page:${pageId}`).emit("comment:created", {
+      comment,
+      userId: socket.user.id,
+    });
+  });
+
+  socket.on("comment:resolve", ({ pageId, commentId }) => {
+    socket.to(`page:${pageId}`).emit("comment:resolved", {
+      commentId,
+      userId: socket.user.id,
+    });
+  });
 };
